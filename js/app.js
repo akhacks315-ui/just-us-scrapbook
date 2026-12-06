@@ -65,5 +65,63 @@ function setupBirthdayCountdown(){
 
 function setupEnding(){const curtain=$("#ending"),open=$("#openEnding"),close=$("#closeEnding");if(!curtain||!open||!close)return;const set=v=>{curtain.classList.toggle("open",v);curtain.setAttribute("aria-hidden",String(!v));document.body.classList.toggle("ending-open",v)};open.onclick=()=>set(true);close.onclick=()=>set(false);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&curtain.classList.contains("open"))set(false)})}
 function setupHeroDrift(){if(matchMedia("(prefers-reduced-motion: reduce)").matches||matchMedia("(pointer: coarse)").matches)return;const hero=$(".hero");if(!hero)return;hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hero.style.setProperty("--orbit-x",(x*-13)+"px");hero.style.setProperty("--orbit-y",(y*-13)+"px")});hero.addEventListener("pointerleave",()=>{hero.style.setProperty("--orbit-x","0px");hero.style.setProperty("--orbit-y","0px")})}
-function init(){document.documentElement.classList.add("js-ready");try{renderTimeline()}catch(e){console.error("timeline",e)}try{gallery()}catch(e){console.error("gallery",e)}try{vids()}catch(e){console.error("videos",e)}try{cards()}catch(e){console.error("cards",e)}try{renderThings()}catch(e){console.error("things",e)}try{days()}catch(e){console.error("days",e)}try{observe();setTimeout(()=>document.querySelectorAll(".reveal").forEach(x=>x.classList.add("visible")),1800)}catch(e){console.error("observe",e);document.querySelectorAll(".reveal").forEach(x=>x.classList.add("visible"))}try{setupMusic()}catch(e){console.error("music",e)}try{setupMenu()}catch(e){console.error("menu",e)}try{setupProgress()}catch(e){console.error("progress",e)}try{setupHeroDrift()}catch(e){console.error("hero drift",e)}try{setupEnding()}catch(e){console.error("ending",e)}try{setupBirthdayCountdown()}catch(e){console.error("birthday countdown",e)}}
+
+function setupLetterWall(){
+ const authBox=$("#letterWallAuth"),content=$("#letterWallContent"),status=$("#letterWallStatus"),login=$("#letterWallLogin"),email=$("#letterWallEmail"),logout=$("#letterWallLogout"),form=$("#letterWallForm"),entries=$("#letterWallEntries"),refresh=$("#letterWallRefresh");
+ if(!authBox||!content||!login)return;
+ if(!window.supabase?.createClient||!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY){if(status)status.textContent="The shared space is not configured yet.";return}
+ const client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
+ const setStatus=(message)=>{if(status)status.textContent=message};
+ const signedIn=(session)=>{
+  const user=session?.user;
+  authBox.classList.toggle("is-signed-in",!!user);
+  login.hidden=!!user;
+  content.hidden=!user;
+  logout.hidden=!user;
+  if(user){setStatus("Signed in. This space is shared between our two invited accounts.");const userLabel=$("#letterWallUser");if(userLabel)userLabel.textContent=user.email||"SIGNED IN";loadEntries()}
+  else setStatus("Sign in with one of our invited email addresses to see and add entries.");
+ };
+ async function loadEntries(){
+  if(!entries)return;
+  entries.replaceChildren();
+  const loading=document.createElement("p");loading.className="letter-wall-empty";loading.textContent="Loading your entries…";entries.append(loading);
+  const {data,error}=await client.from("letters").select("id,sender,kind,message,created_at").order("created_at",{ascending:false});
+  entries.replaceChildren();
+  if(error){const p=document.createElement("p");p.className="letter-wall-empty";p.textContent="Could not load entries. Check that the database table and access policies have been set up.";entries.append(p);console.error("Letters load failed:",error);return}
+  if(!data?.length){const p=document.createElement("p");p.className="letter-wall-empty";p.textContent="Nothing here yet. Leave the first letter or confession.";entries.append(p);return}
+  data.forEach(item=>{
+   const article=document.createElement("article");article.className="letter-wall-entry";
+   const top=document.createElement("div");top.className="letter-wall-entry-top";
+   const kind=document.createElement("span");kind.className="letter-wall-entry-kind";kind.textContent=item.kind||"LETTER";
+   const date=document.createElement("time");date.className="letter-wall-entry-date";const d=new Date(item.created_at);date.dateTime=d.toISOString();date.textContent=d.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"});
+   top.append(kind,date);
+   const title=document.createElement("h3");title.textContent="From "+(item.sender||"one of us");
+   const message=document.createElement("p");message.textContent=item.message||"";
+   article.append(top,title,message);entries.append(article);
+  });
+ }
+ login.addEventListener("submit",async e=>{
+  e.preventDefault();const address=email.value.trim();if(!address)return;
+  const submit=login.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="sending…"}
+  setStatus("Sending a secure sign-in link…");
+  const {error}=await client.auth.signInWithOtp({email:address,options:{shouldCreateUser:false,emailRedirectTo:window.location.href.split("#")[0]}});
+  if(error)setStatus(error.message);else setStatus("Check your inbox for the sign-in link. Use the same email address you were invited with.");
+  if(submit){submit.disabled=false;submit.textContent="send sign-in link ↗"}
+ });
+ if(logout)logout.addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error)setStatus(error.message)});
+ if(refresh)refresh.addEventListener("click",loadEntries);
+ if(form)form.addEventListener("submit",async e=>{
+  e.preventDefault();const sender=$("#letterWallSender")?.value.trim(),kind=$("#letterWallKind")?.value,message=$("#letterWallMessage")?.value.trim();
+  if(!sender||!message)return;
+  const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="saving…"}
+  const {data:{user}}=await client.auth.getUser();
+  const {error}=await client.from("letters").insert({sender,kind,message,user_id:user?.id});
+  if(error){setStatus("Could not save that entry. Check the database access policies.");console.error("Letters insert failed:",error)}
+  else{$("#letterWallMessage").value="";setStatus("Saved. It is now in your shared timeline. ♡");await loadEntries()}
+  if(submit){submit.disabled=false;submit.textContent="leave it for us ♡"}
+ });
+ client.auth.onAuthStateChange((_event,session)=>{signedIn(session)});
+ client.auth.getSession().then(({data,error})=>{if(error)setStatus(error.message);signedIn(data?.session||null)});
+}
+\nfunction init(){document.documentElement.classList.add("js-ready");try{renderTimeline()}catch(e){console.error("timeline",e)}try{gallery()}catch(e){console.error("gallery",e)}try{vids()}catch(e){console.error("videos",e)}try{cards()}catch(e){console.error("cards",e)}try{renderThings()}catch(e){console.error("things",e)}try{days()}catch(e){console.error("days",e)}try{observe();setTimeout(()=>document.querySelectorAll(".reveal").forEach(x=>x.classList.add("visible")),1800)}catch(e){console.error("observe",e);document.querySelectorAll(".reveal").forEach(x=>x.classList.add("visible"))}try{setupMusic()}catch(e){console.error("music",e)}try{setupMenu()}catch(e){console.error("menu",e)}try{setupProgress()}catch(e){console.error("progress",e)}try{setupHeroDrift()}catch(e){console.error("hero drift",e)}try{setupEnding()}catch(e){console.error("ending",e)}try{setupBirthdayCountdown()}catch(e){console.error("birthday countdown",e)}try{setupLetterWall()}catch(e){console.error("letter wall",e)}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
