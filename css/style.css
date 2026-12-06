@@ -91,3 +91,36 @@ body.ending-open{overflow:hidden}
 .birthday-status{margin:38px 0 0;color:#a36c7b;font:italic 16px "Playfair Display"}
 @media(max-width:600px){.birthday-section{padding:85px 20px}.birthday-inner{padding:58px 15px}.birthday-countdown{gap:12px}.birthday-countdown>div{min-width:55px}.birthday-countdown strong{font-size:38px}.birthday-countdown span{font-size:8px}.birthday-inner:before{left:16px;top:16px}.birthday-inner:after{right:16px;bottom:16px}}
 @media(prefers-reduced-motion:reduce){.birthday-inner:before,.birthday-inner:after{animation:none}}
+
+
+/* Shared letters & confessions */
+.letter-wall{max-width:100%;padding-top:120px;padding-bottom:130px;background:radial-gradient(ellipse at 50% 40%,rgba(79,28,43,.12),transparent 62%)}
+.letter-wall-panel{max-width:900px;margin:0 auto;border:1px solid #34282c;background:linear-gradient(145deg,rgba(20,14,17,.96),rgba(10,9,10,.98));padding:clamp(24px,5vw,55px);box-shadow:0 25px 80px rgba(0,0,0,.22)}
+.letter-wall-label,.letter-wall-form-top label,.letter-wall-feed-head>span{font:9px "DM Mono";letter-spacing:.18em;color:#a36c7b}
+.letter-wall-status{color:#aaa;font-size:13px;line-height:1.8;margin:15px 0 26px}
+.letter-wall-auth label,.letter-wall-form input,.letter-wall-form select,.letter-wall-form textarea,.letter-wall-login-row input{font:11px "DM Mono";letter-spacing:.06em}
+.letter-wall-auth>form>label{display:block;color:#71696a;font-size:9px;letter-spacing:.16em;margin-bottom:10px}
+.letter-wall-login-row{display:flex;gap:12px;align-items:center}
+.letter-wall-login-row input,.letter-wall-form input,.letter-wall-form select,.letter-wall-form textarea{width:100%;border:1px solid #342d30;background:#0a090a;color:#eee;padding:15px 16px;border-radius:2px;outline:none}
+.letter-wall-login-row input:focus,.letter-wall-form input:focus,.letter-wall-form select:focus,.letter-wall-form textarea:focus{border-color:#875064}
+.letter-wall-login-row .pill,.letter-wall-form .pill{margin:0;white-space:nowrap}
+.letter-wall-logout{margin-top:15px;border:0;background:none;color:#81777a;text-decoration:underline;font:9px "DM Mono";letter-spacing:.1em;cursor:pointer}
+.letter-wall-form{padding-bottom:38px;border-bottom:1px solid #30282b}
+.letter-wall-form-top,.letter-wall-submit,.letter-wall-feed-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.letter-wall-form-top span{font:10px "DM Mono";color:#70666a}
+.letter-wall-fields{display:grid;grid-template-columns:1fr 190px;gap:10px;margin:18px 0 10px}
+.letter-wall-form textarea{resize:vertical;min-height:130px;line-height:1.8;font-family:Manrope;letter-spacing:0}
+.letter-wall-submit{margin-top:13px}
+.letter-wall-submit small{color:#645d5e;font-size:10px;line-height:1.6}
+.letter-wall-feed-head{padding:30px 0 18px}
+.letter-wall-feed-head button{border:0;background:none;color:#9c8189;font:9px "DM Mono";cursor:pointer}
+.letter-wall-entries{display:grid;gap:12px}
+.letter-wall-entry{border:1px solid #2c2528;background:rgba(255,255,255,.015);padding:22px 24px}
+.letter-wall-entry-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:13px}
+.letter-wall-entry-kind{font:9px "DM Mono";letter-spacing:.14em;color:#b47788;text-transform:uppercase}
+.letter-wall-entry-date{font:9px "DM Mono";color:#625b5d}
+.letter-wall-entry h3{font:italic 22px "Playfair Display";font-weight:400;margin:0 0 10px;color:#e8dfe0}
+.letter-wall-entry p{white-space:pre-wrap;overflow-wrap:anywhere;color:#aaa;font-size:13px;line-height:1.9;margin:0}
+.letter-wall-empty{padding:25px 0;color:#70696a;font-size:12px;line-height:1.8}
+[hidden]{display:none!important}
+@media(max-width:650px){.letter-wall{padding:90px 20px}.letter-wall-panel{padding:24px 18px}.letter-wall-login-row{align-items:stretch;flex-direction:column}.letter-wall-login-row .pill{align-self:flex-start}.letter-wall-fields{grid-template-columns:1fr}.letter-wall-submit{align-items:flex-start;flex-direction:column}.letter-wall-entry{padding:18px}.letter-wall-entry-top{align-items:flex-start;flex-direction:column;gap:6px}}
